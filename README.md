@@ -1,18 +1,28 @@
 # Gemini Logo remover from images
 
-A free, fully client-side web app that removes the Gemini sparkle logo / watermark from the corner of an image.
+A free, fully client-side web app that removes the Gemini sparkle logo / watermark from the corner of an image. Clone-stamp / patch texture fill — no blur, the real surface under the logo is revealed.
 
 ## Features
 - Upload, drag-drop, or paste an image — it never leaves your browser
-- Red box auto-placed over the bottom-right logo; drag it, resize with sliders, choose any corner, round or square shape
+- Sparkle logo auto-detected; red box snaps onto it with margin
+- Clone-stamp patch-match fill from surrounding texture (denim, brick, grass…)
+- Manual Clone Stamp tool (Alt+click / "Source chunein" to set source, paint over logo)
 - Brush mode to paint over the logo manually
-- Inpainting fill (pyramid + diffusion) from surrounding colors
 - Before/after compare slider, Undo / Reset
 - Download cleaned image as PNG or JPG at original resolution
 - Built-in sample photo to try without uploading
 
-## Use
-Open `index.html` in any browser, or enable GitHub Pages (Settings → Pages → deploy from `main` branch) for a live link.
+## Install / Use (web)
+1. Click the green **Code** button on GitHub → **Download ZIP**.
+2. Extract the ZIP.
+3. Double-click `index.html` — it opens in your browser. No install, no server, works offline.
+4. Or enable GitHub Pages (Settings → Pages → deploy from `main` branch) for a live link.
+
+## Android APK
+Mobile users: see the separate APK page — **[Gemni watermark remover APK for Android](docs/apk.html)** — download + install steps there.
+
+## Tutorial
+A step-by-step tutorial video with voiceover (install guide + before/after samples) is included with the project releases / shared by the author.
 
 ## Note
 Only use on images you own or have rights to edit.
