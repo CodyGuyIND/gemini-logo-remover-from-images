@@ -46,7 +46,6 @@
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:16px;align-items:start}
   @media (max-width:880px){ .layout{grid-template-columns:minmax(0,1fr)} }
 
-  /* ---------- stage ---------- */
   .stage-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
   .stage{
     position:relative;background:var(--stage);border-radius:12px;overflow:hidden;
@@ -76,7 +75,6 @@
   .compare-row label{font-weight:700;font-size:13.5px;white-space:nowrap}
   .compare-row input[type=range]{flex:1;accent-color:var(--accent);min-height:36px}
 
-  /* ---------- controls ---------- */
   .panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}
   @media (min-width:881px){ .panel{position:sticky;top:14px} }
   .step{padding:14px 0;border-top:1px solid var(--line)}
@@ -95,16 +93,17 @@
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
   .btn.big{width:100%;min-height:52px;font-size:16.5px;border-radius:13px}
   .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
   .btn-row{display:flex;gap:9px;flex-wrap:wrap}
   .btn-row .btn{flex:1}
 
   .seg{display:flex;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
   .seg button{
     flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;
-    font-weight:700;font-size:14px;padding:8px 6px;min-height:42px;line-height:1.25;
+    font-weight:700;font-size:13.5px;padding:8px 4px;min-height:42px;line-height:1.25;
   }
   .seg button[aria-pressed="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.14)}
-  .seg button small{display:block;font-size:11.5px;font-weight:600;opacity:.75}
+  .seg button small{display:block;font-size:11px;font-weight:600;opacity:.75}
 
   .corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .corners button{
@@ -134,7 +133,6 @@
   .tips li{padding-left:20px;position:relative;margin:6px 0}
   .tips li::before{content:"✦";position:absolute;left:2px;color:var(--accent);font-size:11px;top:2px}
 
-  /* sticky action bar (mobile) */
   .actionbar{
     position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;gap:10px;
     padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -151,8 +149,8 @@
   <header class="top">
     <div>
       <h1>Gemini का लोगो हटाएँ <span class="en">/ Remove the sparkle logo</span></h1>
-      <p class="sub">फ़ोटो चुनें, नीचे-दाएँ कोने का बॉक्स लोगो पर रखें, फिर <b>हटाएँ</b> दबाएँ। आस-पास के रंगों से वह जगह भर जाएगी।<br>
-      Pick a photo, place the corner box over the logo, tap <b>Remove</b>.</p>
+      <p class="sub">फ़ोटो चुनें — लाल बॉक्स लोगो पर अपने-आप बैठ जाएगा। <b>हटाएँ</b> दबाने पर आस-पास की <b>असली texture clone</b> करके जगह भरेगी, blur नहीं होगा।<br>
+      Pick a photo, tap <b>Remove</b> — real surrounding texture is cloned over the logo, no blur patch.</p>
     </div>
     <div class="privacy">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
@@ -161,7 +159,6 @@
   </header>
 
   <div class="layout">
-    <!-- ===== Stage ===== -->
     <section class="stage-card" aria-label="Photo">
       <div class="stage" id="stage">
         <div class="empty" id="emptyState">
@@ -198,7 +195,6 @@
       </div>
     </section>
 
-    <!-- ===== Controls ===== -->
     <aside class="panel" aria-label="Controls">
       <div class="step">
         <h3><span class="n">1</span> फ़ोटो <span class="en">Photo</span></h3>
@@ -212,11 +208,12 @@
         <h3><span class="n">2</span> लोगो चुनें <span class="en">Mark the logo</span></h3>
         <div class="seg" role="group" aria-label="Marking mode">
           <button type="button" id="modeCorner" aria-pressed="true">कोना बॉक्स<small>Corner box</small></button>
-          <button type="button" id="modeBrush" aria-pressed="false">ब्रश से रंगें<small>Brush</small></button>
+          <button type="button" id="modeBrush" aria-pressed="false">ब्रश<small>Brush</small></button>
+          <button type="button" id="modeClone" aria-pressed="false">क्लोन स्टैंप<small>Clone stamp</small></button>
         </div>
 
         <div id="cornerControls">
-          <p class="hint" style="margin-top:10px">Gemini का ✦ लोगो आमतौर पर नीचे-दाएँ कोने में होता है। बॉक्स को फ़ोटो पर खींचकर भी हिला सकते हैं।</p>
+          <p class="hint" style="margin-top:10px">Gemini का ✦ लोगो आमतौर पर नीचे-दाएँ कोने में होता है — बॉक्स अपने-आप लोगो पर बैठता है। ज़रूरत हो तो फ़ोटो पर खींचकर हिलाएँ, किनारों से थोड़ा बड़ा रखें ताकि हल्की छाया भी अंदर आ जाए।</p>
           <div class="corners" role="group" aria-label="Corner">
             <button type="button" data-corner="br" aria-pressed="true">नीचे-दाएँ ↘</button>
             <button type="button" data-corner="bl" aria-pressed="false">नीचे-बाएँ ↙</button>
@@ -225,28 +222,28 @@
           </div>
           <div class="slider">
             <div class="lab"><span>चौड़ाई <span class="en">Width</span></span><span class="val" id="boxWVal"></span></div>
-            <input type="range" id="boxW" min="3" max="40" step="0.5" value="11">
+            <input type="range" id="boxW" min="3" max="40" step="0.5" value="8">
           </div>
           <div class="slider">
             <div class="lab"><span>ऊँचाई <span class="en">Height</span></span><span class="val" id="boxHVal"></span></div>
-            <input type="range" id="boxH" min="3" max="40" step="0.5" value="11">
+            <input type="range" id="boxH" min="3" max="40" step="0.5" value="8">
           </div>
           <div class="slider">
             <div class="lab"><span id="boxXLab">दाएँ किनारे से <span class="en">From right</span></span><span class="val" id="boxXVal"></span></div>
-            <input type="range" id="boxX" min="0" max="45" step="0.5" value="1">
+            <input type="range" id="boxX" min="0" max="45" step="0.5" value="4.5">
           </div>
           <div class="slider">
             <div class="lab"><span id="boxYLab">नीचे किनारे से <span class="en">From bottom</span></span><span class="val" id="boxYVal"></span></div>
-            <input type="range" id="boxY" min="0" max="45" step="0.5" value="1">
+            <input type="range" id="boxY" min="0" max="45" step="0.5" value="4.5">
           </div>
           <div class="seg" role="group" aria-label="Box shape" style="margin-top:12px">
-            <button type="button" id="shapeEllipse" aria-pressed="true">गोल<small>Ellipse</small></button>
-            <button type="button" id="shapeRect" aria-pressed="false">चौकोर<small>Rectangle</small></button>
+            <button type="button" id="shapeRect" aria-pressed="true">चौकोर<small>Rectangle</small></button>
+            <button type="button" id="shapeEllipse" aria-pressed="false">गोल<small>Ellipse</small></button>
           </div>
         </div>
 
         <div id="brushControls" hidden>
-          <p class="hint" style="margin-top:10px">उँगली या माउस से लोगो के ऊपर लाल रंग करें। किनारों से थोड़ा बाहर तक रंगें, ताकि हल्की छाया भी हट जाए।</p>
+          <p class="hint" style="margin-top:10px">उँगली या माउस से लोगो के ऊपर लाल रंग करें। किनारों से थोड़ा बाहर तक रंगें, ताकि हल्की छाया भी हट जाए। फिर नीचे <b>हटाएँ</b> दबाएँ — रंगी जगह पर आस-पास की texture clone होगी।</p>
           <div class="seg" role="group" aria-label="Brush tool">
             <button type="button" id="toolPaint" aria-pressed="true">रंगें<small>Paint</small></button>
             <button type="button" id="toolErase" aria-pressed="false">मिटाएँ<small>Erase</small></button>
@@ -257,14 +254,25 @@
           </div>
           <button class="btn" id="clearMaskBtn" type="button" style="width:100%">रंगा हुआ साफ़ करें · Clear paint</button>
         </div>
+
+        <div id="cloneControls" hidden>
+          <p class="hint" style="margin-top:10px">ख़ुद clone करें: <b>Alt+click</b> से साफ़ जगह को source चुनें, फिर लोगो के ऊपर रंगें — source की असली texture वहाँ छप जाएगी। फ़ोन पर पहले <b>Source चुनें</b> दबाकर साफ़ जगह छुएँ।</p>
+          <button class="btn" id="clonePickBtn" type="button" aria-pressed="false" style="width:100%">◎ Source चुनें · Set source</button>
+          <div class="slider">
+            <div class="lab"><span>स्टैंप का आकार <span class="en">Stamp size</span></span><span class="val" id="cloneVal"></span></div>
+            <input type="range" id="cloneSize" min="10" max="140" step="2" value="56">
+          </div>
+          <p class="hint" id="cloneState" style="margin:6px 0 0">Source अभी नहीं चुना।</p>
+        </div>
       </div>
 
       <div class="step">
         <h3><span class="n">3</span> हटाएँ <span class="en">Remove</span></h3>
+        <p class="hint">Auto clone: ऊपर/बाएँ की मिलती-जुलती texture के टुकड़े खोजकर, किनारे मिलाकर (feather + रंग-सुधार) लोगो पर stitch होते हैं।</p>
         <button class="btn primary big" id="removeBtn" type="button" disabled>✦ लोगो हटाएँ · Remove logo</button>
         <div class="progress" id="progress">
           <div class="track"><div class="fill" id="progressFill"></div></div>
-          <div class="txt" id="progressTxt">भर रहे हैं…</div>
+          <div class="txt" id="progressTxt">texture खोज रहे हैं…</div>
         </div>
         <div class="btn-row" style="margin-top:10px">
           <button class="btn" id="undoBtn" type="button" disabled>↩ वापस · Undo</button>
@@ -281,9 +289,9 @@
           <button class="btn" id="dlJpg" type="button" disabled>JPG डाउनलोड</button>
         </div>
         <ul class="tips">
-          <li>साफ़ या धीरे बदलते बैकग्राउंड (आसमान, दीवार, घास) पर नतीजा सबसे अच्छा आता है।</li>
+          <li>डाउनलोड से पहले कोने को zoom करके देखें — निशान बचे हों तो बॉक्स थोड़ा बड़ा करके दोबारा हटाएँ, या Clone Stamp से ऊपर से साफ़ texture छाप दें।</li>
           <li>लोगो के नीचे चेहरा या बारीक डिज़ाइन हो तो बॉक्स छोटा रखें और ब्रश से सिर्फ़ लोगो रंगें।</li>
-          <li>एक बार में न हटे तो दोबारा उसी जगह हटाएँ — हर बार और साफ़ होगा।</li>
+          <li>Clone Stamp में source उसी सतह से लें (denim पर denim, दीवार पर दीवार) — नतीजा सबसे साफ़ आएगा।</li>
         </ul>
       </div>
     </aside>
@@ -310,19 +318,32 @@ var fileInput=$("fileInput"), statusEl=$("status");
 var imgW=0, imgH=0, fileBase="photo", hasImage=false, busy=false;
 var originalCanvas=null, workCanvas=null;
 var mask=null;               /* Uint8Array imgW*imgH, brush-painted pixels */
-var history=[];              /* canvases, state before each removal */
-var mode="corner";           /* corner | brush */
+var paintCount=0;
+var history=[];              /* canvases, state before each removal/stroke */
+var mode="corner";           /* corner | brush | clone */
 var corner="br";             /* br bl tr tl */
-var shape="ellipse";
+var shape="rect";
 var brushTool="paint";
 var hideBox=false; /* hide corner box right after removal so result is visible */
 var dispW=0, dispH=0;        /* canvas backing-store size */
+/* clone stamp state */
+var cloneSource=null;        /* {x,y} image coords */
+var cloneOffset=null;        /* source - dest, fixed while aligned */
+var clonePicking=false;
+var cloneSnap=null;          /* snapshot at stroke start */
 
 function setStatus(msg, kind){
   statusEl.textContent=msg||"";
   statusEl.className="status"+(msg?(" show "+(kind||"ok")):"");
 }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function pushHistory(){
+  var snap=document.createElement("canvas");
+  snap.width=imgW; snap.height=imgH;
+  snap.getContext("2d").drawImage(workCanvas,0,0);
+  history.push(snap);
+  if(history.length>6) history.shift();
+}
 
 /* ---------------- image loading ---------------- */
 function loadFromSource(srcCanvasOrBitmap, w, h, name){
@@ -334,8 +355,10 @@ function loadFromSource(srcCanvasOrBitmap, w, h, name){
   workCanvas=document.createElement("canvas");
   workCanvas.width=w; workCanvas.height=h;
   workCanvas.getContext("2d").drawImage(originalCanvas,0,0);
-  mask=new Uint8Array(w*h);
+  mask=new Uint8Array(w*h); paintCount=0;
   history=[];
+  cloneSource=null; cloneOffset=null; clonePicking=false; cloneSnap=null;
+  syncCloneUI();
   emptyState.hidden=true; wrap.hidden=false;
   stage.style.minHeight="0"; hideBox=false;
   $("filebar").hidden=false;
@@ -343,12 +366,40 @@ function loadFromSource(srcCanvasOrBitmap, w, h, name){
   $("fileDims").textContent=w+" × "+h+" px";
   $("compareRow").classList.remove("show");
   $("compareSlider").value=0;
-  /* keep the corner box roughly square in pixels for any aspect ratio */
-  $("boxH").value=clamp(11*w/h,3,40);
+  /* default box: tight square over the usual Gemini sparkle spot
+     (centre ~8.5% of width from the right and bottom edges),
+     snapped onto the sparkle itself when auto-detect finds it */
+  corner="br";
+  document.querySelectorAll("[data-corner]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-corner")==="br" ? "true":"false");
+  });
+  var det=detectSparkle(originalCanvas,w,h);
+  var box=defaultBoxCore(w,h,det);
+  $("boxW").value=clamp(box.w/w*100,3,40);
+  $("boxH").value=clamp(box.h/h*100,3,40);
+  $("boxX").value=clamp((w-(box.x+box.w))/w*100,0,45);
+  $("boxY").value=clamp((h-(box.y+box.h))/h*100,0,45);
   syncBoxLabels();
   layoutCanvas();
   updateButtons();
-  setStatus("फ़ोटो तैयार है। लाल बॉक्स लोगो पर रखकर «हटाएँ» दबाएँ।","");
+  setStatus(det
+    ? "फ़ोटो तैयार है — लाल बॉक्स लोगो पर अपने-आप बैठ गया है। «हटाएँ» दबाएँ।"
+    : "फ़ोटो तैयार है। लाल बॉक्स लोगो पर रखकर «हटाएँ» दबाएँ।","");
+}
+
+/* downscale + run the pure sparkle detector */
+function detectSparkle(canvas,w,h){
+  try{
+    var scale=Math.min(1,900/Math.max(w,h));
+    var sw=Math.max(2,Math.round(w*scale)), sh=Math.max(2,Math.round(h*scale));
+    var c=document.createElement("canvas"); c.width=sw; c.height=sh;
+    var ctx=c.getContext("2d");
+    ctx.drawImage(canvas,0,0,sw,sh);
+    var data=ctx.getImageData(0,0,sw,sh).data;
+    var det=detectSparkleCore(data,sw,sh);
+    if(!det) return null;
+    return {cx:det.cx/scale, cy:det.cy/scale, bw:det.bw/scale, bh:det.bh/scale};
+  }catch(e){ return null; }
 }
 
 function loadFile(file){
@@ -370,40 +421,86 @@ function loadViaImg(file,done){
   img.src=url;
 }
 
-/* synthetic sample: landscape + Gemini-like sparkle bottom-right */
+/* synthetic hard-case sample: denim jacket edge crossing a dark brick
+   wall, semi-transparent sparkle straddling both surfaces bottom-right */
+function mulberry(seed){
+  return function(){
+    seed|=0; seed=seed+0x6D2B79F5|0;
+    var t=Math.imul(seed^seed>>>15,1|seed);
+    t=t+Math.imul(t^t>>>7,61|t)^t;
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
 function makeSample(){
   var w=1200,h=900,c=document.createElement("canvas"); c.width=w; c.height=h;
-  var x=c.getContext("2d");
-  var sky=x.createLinearGradient(0,0,0,560);
-  sky.addColorStop(0,"#7ec3ee"); sky.addColorStop(1,"#dff2fd");
-  x.fillStyle=sky; x.fillRect(0,0,w,560);
-  x.fillStyle="#fff3b0"; x.beginPath(); x.arc(210,150,62,0,7); x.fill();
-  x.fillStyle="rgba(255,255,255,.92)";
-  [[430,130,58],[500,118,44],[880,100,50],[950,112,38]].forEach(function(cl){
-    x.beginPath(); x.arc(cl[0],cl[1],cl[2],0,7); x.fill();
+  var x=c.getContext("2d"), rnd=mulberry(20261225);
+  /* dark brick wall */
+  x.fillStyle="#141619"; x.fillRect(0,0,w,h);
+  var bh=54,bw=152,row=0;
+  for(var by=0;by<h;by+=bh,row++){
+    var off=(row%2)?-bw/2:0;
+    for(var bx=off;bx<w;bx+=bw){
+      var v=22+rnd()*16;
+      x.fillStyle="rgb("+(v+4|0)+","+(v+6|0)+","+(v+10|0)+")";
+      x.fillRect(bx+3,by+3,bw-6,bh-6);
+    }
+  }
+  x.strokeStyle="rgba(70,76,84,.55)"; x.lineWidth=3;
+  for(by=0;by<=h;by+=bh){ x.beginPath(); x.moveTo(0,by); x.lineTo(w,by); x.stroke(); }
+  /* wall speckle */
+  for(var i=0;i<9000;i++){
+    var g=30+rnd()*70;
+    x.fillStyle="rgba("+g+","+g+","+(g+6)+","+(0.12+rnd()*0.25)+")";
+    x.fillRect(rnd()*w,rnd()*h,1.6,1.6);
+  }
+  /* denim jacket shape, right edge sweeping through the sparkle spot */
+  function jacketPath(inset){
+    x.beginPath();
+    x.moveTo(0,0); x.lineTo(760-inset,0);
+    x.quadraticCurveTo(880-inset,290,995-inset,555);
+    x.quadraticCurveTo(1075-inset,720,1108-inset,798);
+    x.quadraticCurveTo(1128-inset,855,1142-inset,900);
+    x.lineTo(0,900); x.closePath();
+  }
+  jacketPath(0);
+  var den=x.createLinearGradient(0,0,900,900);
+  den.addColorStop(0,"#55677c"); den.addColorStop(0.55,"#42536a"); den.addColorStop(1,"#33445c");
+  x.fillStyle=den; x.fill();
+  x.save(); jacketPath(0); x.clip();
+  /* diagonal twill */
+  x.lineWidth=2;
+  for(var d=-h;d<w;d+=7){
+    x.strokeStyle=(d/7)%2?"rgba(255,255,255,.055)":"rgba(0,0,0,.10)";
+    x.beginPath(); x.moveTo(d,0); x.lineTo(d+h,h); x.stroke();
+  }
+  /* denim grain */
+  for(i=0;i<26000;i++){
+    var px=rnd()*w, py=rnd()*h, l=rnd();
+    x.fillStyle=l>0.5?"rgba(210,225,240,"+(0.05+rnd()*0.16)+")":"rgba(8,14,24,"+(0.06+rnd()*0.18)+")";
+    x.fillRect(px,py,2.2,1.4);
+  }
+  /* fold shadows + highlights */
+  x.lineCap="round";
+  [[180,120,520,420,64],[60,520,560,700,80],[420,60,760,360,48]].forEach(function(f){
+    x.strokeStyle="rgba(10,16,26,.20)"; x.lineWidth=f[4];
+    x.beginPath(); x.moveTo(f[0],f[1]); x.quadraticCurveTo((f[0]+f[2])/2+40,(f[1]+f[3])/2,f[2],f[3]); x.stroke();
+    x.strokeStyle="rgba(220,232,245,.10)"; x.lineWidth=f[4]*0.45;
+    x.beginPath(); x.moveTo(f[0]+26,f[1]); x.quadraticCurveTo((f[0]+f[2])/2+66,(f[1]+f[3])/2,f[2]+26,f[3]); x.stroke();
   });
-  x.fillStyle="#5b8f6e"; x.beginPath();
-  x.moveTo(0,560); x.quadraticCurveTo(300,400,620,540); x.quadraticCurveTo(920,660,1200,520);
-  x.lineTo(1200,900); x.lineTo(0,900); x.closePath(); x.fill();
-  var field=x.createLinearGradient(0,600,0,900);
-  field.addColorStop(0,"#79b657"); field.addColorStop(1,"#4c8a38");
-  x.fillStyle=field; x.beginPath();
-  x.moveTo(0,660); x.quadraticCurveTo(600,590,1200,680); x.lineTo(1200,900); x.lineTo(0,900);
-  x.closePath(); x.fill();
-  /* house */
-  x.fillStyle="#f6e3c5"; x.fillRect(430,560,220,150);
-  x.fillStyle="#b5502f"; x.beginPath(); x.moveTo(410,565); x.lineTo(540,470); x.lineTo(670,565); x.closePath(); x.fill();
-  x.fillStyle="#6b4429"; x.fillRect(515,625,52,85);
-  x.fillStyle="#bfe3f5"; x.fillRect(455,600,42,42); x.fillRect(588,600,42,42);
-  /* trees */
-  [[250,640],[830,620],[960,660]].forEach(function(t){
-    x.fillStyle="#6b4429"; x.fillRect(t[0]-8,t[1],16,70);
-    x.fillStyle="#2f7a3d"; x.beginPath(); x.arc(t[0],t[1]-28,52,0,7); x.fill();
-    x.beginPath(); x.arc(t[0]-38,t[1]+4,36,0,7); x.fill();
-    x.beginPath(); x.arc(t[0]+38,t[1]+4,36,0,7); x.fill();
-  });
-  /* sparkle logo, bottom-right like Gemini */
-  drawSparkle(x,1128,835,38,"rgba(255,255,255,0.95)");
+  x.restore();
+  /* seam + stitching along the edge */
+  jacketPath(0); x.strokeStyle="rgba(8,12,20,.65)"; x.lineWidth=5; x.stroke();
+  x.save(); x.setLineDash([11,8]); x.strokeStyle="rgba(205,164,106,.85)"; x.lineWidth=3.4;
+  x.beginPath(); x.moveTo(716,0);
+  x.quadraticCurveTo(836,290,951,555);
+  x.quadraticCurveTo(1031,720,1064,798);
+  x.quadraticCurveTo(1084,855,1098,900); x.stroke(); x.restore();
+  /* vignette */
+  var vg=x.createRadialGradient(w/2,h/2,h*0.42,w/2,h/2,h*0.95);
+  vg.addColorStop(0,"rgba(0,0,0,0)"); vg.addColorStop(1,"rgba(0,0,0,.42)");
+  x.fillStyle=vg; x.fillRect(0,0,w,h);
+  /* sparkle at the real Gemini spot: centre 8.5% of width from corner */
+  drawSparkle(x,w-0.085*w,h-0.085*w,34,"rgba(255,255,255,0.90)");
   loadFromSource(c,w,h,"sample-photo.png");
 }
 function drawSparkle(x,cx,cy,r,fill){
@@ -441,7 +538,7 @@ function drawOrig(){
   origC.getContext("2d").drawImage(originalCanvas,0,0,dispW,dispH);
 }
 function applyCompare(){
-  var v=+$("compareSlider").value; /* % of width showing BEFORE */
+  var v=+$("compareSlider").value;
   if(!hasImage || v<=0){
     origC.style.clipPath="inset(0 100% 0 0)";
     compareLine.style.display="none";
@@ -468,8 +565,7 @@ function drawMaskOverlay(){
   ctx.clearRect(0,0,dispW,dispH);
   if(!hasImage) return;
   var sx=dispW/imgW, sy=dispH/imgH;
-  /* brush-painted mask, sampled down */
-  if(maskHasPaint()){
+  if(paintCount>0){
     var id=ctx.createImageData(dispW,dispH), d=id.data;
     for(var j=0;j<dispH;j++){
       var row=Math.min(imgH-1,(j/sy)|0)*imgW;
@@ -497,11 +593,27 @@ function drawMaskOverlay(){
     ctx.strokeStyle="#d93a40"; ctx.stroke();
     ctx.restore();
   }
+  if(mode==="clone"&&cloneSource){
+    var rCss=+$("cloneSize").value/2;
+    var cssW=maskC.getBoundingClientRect().width||dispW;
+    var r=rCss*(dispW/cssW);
+    var cx=cloneSource.x*sx, cy=cloneSource.y*sy;
+    ctx.save();
+    ctx.lineWidth=Math.max(1.6,dispW/420);
+    ctx.strokeStyle="#fff";
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.stroke();
+    ctx.strokeStyle="#d93a40"; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(cx-9,cy); ctx.lineTo(cx+9,cy);
+    ctx.moveTo(cx,cy-9); ctx.lineTo(cx,cy+9);
+    ctx.strokeStyle="#fff"; ctx.stroke();
+    ctx.restore();
+  }
 }
-var paintCount=0;
-function maskHasPaint(){ return paintCount>0; }
 
-/* ---------------- pointer: drag box / paint brush ---------------- */
+/* ---------------- pointer: drag box / brush / clone stamp ---------------- */
 var pointer=null;
 function toImage(e){
   var r=maskC.getBoundingClientRect();
@@ -512,16 +624,48 @@ function toImage(e){
     cssW:r.width, cssH:r.height
   };
 }
+function syncCloneUI(){
+  $("clonePickBtn").setAttribute("aria-pressed", clonePicking?"true":"false");
+  $("cloneState").textContent = clonePicking
+    ? "अब फ़ोटो पर साफ़ जगह छुएँ — वही source बनेगी।"
+    : cloneSource
+      ? "Source तय है (लाल घेरा)। लोगो के ऊपर रंगें; Alt+click से source बदलें।"
+      : "Source अभी नहीं चुना। Alt+click करें या ऊपर का बटन दबाएँ।";
+}
+function setCloneSource(p){
+  cloneSource={x:p.x,y:p.y};
+  cloneOffset=null; clonePicking=false;
+  syncCloneUI(); drawMaskOverlay();
+  setStatus("Clone source तय हो गया। अब लोगो के ऊपर रंगें — वहाँ की texture यहाँ छपेगी।","ok");
+}
+maskC.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 maskC.addEventListener("pointerdown",function(e){
   if(!hasImage||busy) return;
   e.preventDefault(); maskC.setPointerCapture(e.pointerId);
   var p=toImage(e);
-  if(mode==="corner"&&!hideBox){
+  if(mode==="clone"){
+    if(clonePicking||e.altKey||e.button===2){ setCloneSource(p); return; }
+    if(!cloneSource){
+      clonePicking=true; syncCloneUI();
+      setStatus("पहले source चुनें: साफ़ texture वाली जगह छुएँ, फिर लोगो पर रंगें।","");
+      return;
+    }
+    pushHistory();
+    cloneSnap=document.createElement("canvas");
+    cloneSnap.width=imgW; cloneSnap.height=imgH;
+    cloneSnap.getContext("2d").drawImage(workCanvas,0,0);
+    if(!cloneOffset) cloneOffset={x:cloneSource.x-p.x, y:cloneSource.y-p.y};
+    pointer={type:"clone",last:p};
+    stampClone(p,p);
+    return;
+  }
+  if(mode==="corner"){
+    hideBox=false;
     var b=boxRect();
     if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
       pointer={type:"drag",dx:p.x-b.x,dy:p.y-b.y};
+      drawMaskOverlay();
     } else {
-      /* tap elsewhere: move box centre there */
       pointer={type:"drag",dx:b.w/2,dy:b.h/2};
       moveBoxTo(p.x-b.w/2,p.y-b.h/2);
     }
@@ -534,10 +678,22 @@ maskC.addEventListener("pointermove",function(e){
   if(!pointer||busy) return;
   var p=toImage(e);
   if(pointer.type==="drag") moveBoxTo(p.x-pointer.dx,p.y-pointer.dy);
+  else if(pointer.type==="clone"){ stampClone(pointer.last,p); pointer.last=p; }
   else { stamp(pointer.last,p); pointer.last=p; }
 });
 ["pointerup","pointercancel"].forEach(function(ev){
-  maskC.addEventListener(ev,function(){ pointer=null; });
+  maskC.addEventListener(ev,function(){
+    if(pointer&&pointer.type==="clone"){
+      /* aligned source marker follows the last painted point */
+      cloneSource={x:pointer.last.x+cloneOffset.x, y:pointer.last.y+cloneOffset.y};
+      cloneSnap=null;
+      drawBase(); drawMaskOverlay(); syncCloneUI();
+      $("compareRow").classList.add("show");
+      updateButtons();
+      setStatus("Clone हो गया। और रंगें, या Undo से वापस लें।","ok");
+    }
+    pointer=null;
+  });
 });
 function moveBoxTo(x0,y0){
   var b=boxRect();
@@ -558,7 +714,6 @@ function stamp(a,b){
   var dsx=dispW/a.cssW;
   for(var s=0;s<=steps;s++){
     var x=a.x+(b.x-a.x)*s/steps, y=a.y+(b.y-a.y)*s/steps;
-    /* full-res mask */
     var x0=Math.max(0,Math.floor(x-r)), x1=Math.min(imgW-1,Math.ceil(x+r));
     var y0=Math.max(0,Math.floor(y-r)), y1=Math.min(imgH-1,Math.ceil(y+r));
     for(var j=y0;j<=y1;j++) for(var i=x0;i<=x1;i++){
@@ -569,7 +724,6 @@ function stamp(a,b){
         else if(mask[idx]){ mask[idx]=0; paintCount--; }
       }
     }
-    /* overlay */
     ctx.save();
     if(brushTool==="paint"){ ctx.fillStyle="rgba(229,72,77,.5)"; }
     else ctx.globalCompositeOperation="destination-out";
@@ -578,14 +732,41 @@ function stamp(a,b){
     ctx.fill(); ctx.restore();
   }
 }
+/* feathered clone stamp: real pixels from the source, soft round edge */
+var cloneTmp=null;
+function stampClone(a,b){
+  if(!cloneSnap||!cloneOffset) return;
+  var rCss=+$("cloneSize").value/2;
+  var r=Math.max(2,rCss*imgW/a.cssW);
+  var dist=Math.hypot(b.x-a.x,b.y-a.y);
+  var steps=Math.max(1,Math.ceil(dist/(r*0.28)));
+  var size=Math.ceil(r*2);
+  if(!cloneTmp) cloneTmp=document.createElement("canvas");
+  if(cloneTmp.width!==size||cloneTmp.height!==size){ cloneTmp.width=size; cloneTmp.height=size; }
+  var tctx=cloneTmp.getContext("2d");
+  var wctx=workCanvas.getContext("2d");
+  for(var s=0;s<=steps;s++){
+    var x=a.x+(b.x-a.x)*s/steps, y=a.y+(b.y-a.y)*s/steps;
+    var sx=x+cloneOffset.x, sy=y+cloneOffset.y;
+    tctx.save();
+    tctx.clearRect(0,0,size,size);
+    tctx.drawImage(cloneSnap,sx-r,sy-r,size,size,0,0,size,size);
+    tctx.globalCompositeOperation="destination-in";
+    var grad=tctx.createRadialGradient(r,r,r*0.55,r,r,r);
+    grad.addColorStop(0,"rgba(0,0,0,1)");
+    grad.addColorStop(1,"rgba(0,0,0,0)");
+    tctx.fillStyle=grad;
+    tctx.fillRect(0,0,size,size);
+    tctx.restore();
+    wctx.drawImage(cloneTmp,x-r,y-r);
+  }
+  drawBase();
+}
 
-/* ---------------- inpainting ----------------
-   Pyramid push-pull fill (coarse-to-fine averages of known pixels)
-   + multi-pass diffusion smoothing. Runs on the masked region's
-   bounding box only, at full resolution. */
+/* ---------------- effective mask ---------------- */
 function buildEffectiveMask(){
   var m=new Uint8Array(mask); /* brush paint */
-  if(mode==="corner"&&!hideBox){
+  if(mode==="corner"){
     var b=boxRect();
     var x0=Math.max(0,Math.floor(b.x)), x1=Math.min(imgW-1,Math.ceil(b.x+b.w));
     var y0=Math.max(0,Math.floor(b.y)), y1=Math.min(imgH-1,Math.ceil(b.y+b.h));
@@ -600,49 +781,550 @@ function buildEffectiveMask(){
   }
   return m;
 }
-function dilate(m,iters){
-  for(var k=0;k<iters;k++){
-    var src=new Uint8Array(m);
-    for(var j=0;j<imgH;j++){
-      var row=j*imgW;
-      for(var i=0;i<imgW;i++){
-        if(src[row+i]) continue;
-        if((i>0&&src[row+i-1])||(i<imgW-1&&src[row+i+1])||
-           (j>0&&src[row-imgW+i])||(j<imgH-1&&src[row+imgW+i])) m[row+i]=1;
+
+/*CORE-BEGIN*/
+/* ===== pure core: no DOM, operates on raw RGBA arrays =====
+   Clone-stamp / patch-match texture synthesis. The masked area is
+   filled with real texture patches copied from the surroundings
+   (searched above/left first), stitched with overlap feathering and
+   a per-patch colour correction (Poisson-like membrane), so grain,
+   denim twill and brick detail survive. No blur fill. */
+function cClamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function coreYield(){
+  return new Promise(function(r){
+    if(typeof requestAnimationFrame==="function") requestAnimationFrame(r);
+    else setTimeout(r,0);
+  });
+}
+function maskBBox(mask,W,H){
+  var minX=W,minY=H,maxX=-1,maxY=-1;
+  for(var y=0;y<H;y++){ var row=y*W;
+    for(var x=0;x<W;x++) if(mask[row+x]){
+      if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y;
+    }
+  }
+  if(maxX<0) return null;
+  return {minX:minX,minY:minY,maxX:maxX,maxY:maxY,
+          w:maxX-minX+1,h:maxY-minY+1};
+}
+/* two-pass chamfer distance to the nearest zero cell */
+function chamferDist(zero,RW,RH){
+  var INF=1e9, dist=new Float32Array(RW*RH), i,x,y,idx;
+  for(i=0;i<RW*RH;i++) dist[i]=zero[i]?0:INF;
+  for(y=0;y<RH;y++) for(x=0;x<RW;x++){
+    idx=y*RW+x; if(dist[idx]===0) continue;
+    var d=dist[idx];
+    if(x>0) d=Math.min(d,dist[idx-1]+1);
+    if(y>0){
+      d=Math.min(d,dist[idx-RW]+1);
+      if(x>0) d=Math.min(d,dist[idx-RW-1]+1.4142);
+      if(x<RW-1) d=Math.min(d,dist[idx-RW+1]+1.4142);
+    }
+    dist[idx]=d;
+  }
+  for(y=RH-1;y>=0;y--) for(x=RW-1;x>=0;x--){
+    idx=y*RW+x; if(dist[idx]===0) continue;
+    var d2=dist[idx];
+    if(x<RW-1) d2=Math.min(d2,dist[idx+1]+1);
+    if(y<RH-1){
+      d2=Math.min(d2,dist[idx+RW]+1);
+      if(x<RW-1) d2=Math.min(d2,dist[idx+RW+1]+1.4142);
+      if(x>0) d2=Math.min(d2,dist[idx+RW-1]+1.4142);
+    }
+    dist[idx]=d2;
+  }
+  return dist;
+}
+/* grow the mask by ~15% of its size on every side (~30% overall)
+   so the sparkle's soft halo/shadow is inside the fill area */
+function expandMaskCore(mask,W,H){
+  var bb=maskBBox(mask,W,H);
+  var out=new Uint8Array(mask);
+  if(!bb) return out;
+  var r=cClamp(Math.round(0.15*Math.max(bb.w,bb.h)),3,40);
+  var dist=chamferDist(mask,W,H);
+  for(var i=0;i<W*H;i++) if(dist[i]<=r) out[i]=1;
+  return out;
+}
+/* find the semi-transparent white sparkle in the bottom-right:
+   bright, desaturated, star-shaped blob near the usual corner spot.
+   data is RGBA at whatever scale the caller chose. */
+function detectSparkleCore(data,W,H){
+  var x0=Math.floor(W*0.68), y0=Math.floor(H*0.50);
+  var integ=new Float64Array((W+1)*(H+1));
+  var x,y,idx;
+  for(y=0;y<H;y++){
+    var rowSum=0;
+    for(x=0;x<W;x++){
+      idx=(y*W+x)*4;
+      rowSum+=(data[idx]+data[idx+1]+data[idx+2])/3;
+      integ[(y+1)*(W+1)+(x+1)]=integ[y*(W+1)+(x+1)]+rowSum;
+    }
+  }
+  function boxMean(cx,cy,r){
+    var ax=Math.max(0,cx-r), ay=Math.max(0,cy-r);
+    var bx=Math.min(W-1,cx+r), by=Math.min(H-1,cy+r);
+    var s=integ[(by+1)*(W+1)+(bx+1)]-integ[ay*(W+1)+(bx+1)]
+         -integ[(by+1)*(W+1)+ax]+integ[ay*(W+1)+ax];
+    return s/((bx-ax+1)*(by-ay+1));
+  }
+  var rad=Math.max(8,Math.round(W*0.035));
+  var cand=new Uint8Array(W*H);
+  for(y=y0;y<H;y++) for(x=x0;x<W;x++){
+    idx=(y*W+x)*4;
+    var r=data[idx],g=data[idx+1],b=data[idx+2];
+    var bright=(r+g+b)/3;
+    var sat=Math.max(r,g,b)-Math.min(r,g,b);
+    if(bright>92 && sat<52 && bright-boxMean(x,y,rad)>28) cand[y*W+x]=1;
+  }
+  var seen=new Uint8Array(W*H), best=null, bestScore=1e18;
+  var stack=[];
+  for(y=y0;y<H;y++) for(x=x0;x<W;x++){
+    var start=y*W+x;
+    if(!cand[start]||seen[start]) continue;
+    var area=0,sumX=0,sumY=0,mnX=x,mxX=x,mnY=y,mxY=y;
+    stack.length=0; stack.push(start); seen[start]=1;
+    while(stack.length){
+      var cur=stack.pop(), cx=cur%W, cy=(cur/W)|0;
+      area++; sumX+=cx; sumY+=cy;
+      if(cx<mnX)mnX=cx; if(cx>mxX)mxX=cx; if(cy<mnY)mnY=cy; if(cy>mxY)mxY=cy;
+      for(var dy=-1;dy<=1;dy++) for(var dx=-1;dx<=1;dx++){
+        var nx=cx+dx, ny=cy+dy;
+        if(nx<x0||ny<y0||nx>=W||ny>=H) continue;
+        var ni=ny*W+nx;
+        if(cand[ni]&&!seen[ni]){ seen[ni]=1; stack.push(ni); }
       }
+    }
+    var bw=mxX-mnX+1, bh=mxY-mnY+1;
+    var ccx=sumX/area, ccy=sumY/area;
+    var fill=area/(bw*bh);
+    if(bw<W*0.016||bw>W*0.095||bh<W*0.016||bh>W*0.095) continue;
+    if(bw/bh<0.55||bw/bh>1.8) continue;
+    if(fill<0.16||fill>0.72) continue;
+    var fromRight=W-ccx, fromBottom=H-ccy;
+    if(fromRight<W*0.025||fromRight>W*0.17) continue;
+    if(fromBottom<W*0.025||fromBottom>W*0.17) continue;
+    var score=Math.abs(fromRight-W*0.085)+Math.abs(fromBottom-W*0.085);
+    if(score<bestScore){
+      bestScore=score;
+      best={cx:ccx,cy:ccy,bw:bw,bh:bh,area:area};
+    }
+  }
+  if(!best||bestScore>W*0.11) return null;
+  return best;
+}
+/* tight square box over the sparkle, with margin on every side */
+function defaultBoxCore(W,H,det){
+  var side,cx,cy;
+  if(det){
+    var eff=(Math.max(det.bw,det.bh)/Math.min(det.bw,det.bh)>1.35)
+      ? Math.min(det.bw,det.bh)*1.15 : (det.bw+det.bh)/2;
+    side=cClamp(eff*1.45, W*0.05, W*0.11);
+    cx=det.cx; cy=det.cy;
+  }else{
+    side=W*0.08; cx=W-W*0.085; cy=H-W*0.085;
+  }
+  side=Math.min(side,W,H);
+  return {
+    x:cClamp(cx-side/2,0,W-side),
+    y:cClamp(cy-side/2,0,H-side),
+    w:side,h:side
+  };
+}
+function boxBlurInPlace(a,RW,RH,rb,tmp){
+  var x,y,i,row,sum,win=2*rb+1;
+  for(y=0;y<RH;y++){
+    row=y*RW; sum=0;
+    for(i=-rb;i<=rb;i++) sum+=a[row+cClamp(i,0,RW-1)];
+    for(x=0;x<RW;x++){
+      tmp[row+x]=sum/win;
+      sum+=a[row+cClamp(x+rb+1,0,RW-1)]-a[row+cClamp(x-rb,0,RW-1)];
+    }
+  }
+  for(x=0;x<RW;x++){
+    sum=0;
+    for(i=-rb;i<=rb;i++) sum+=tmp[cClamp(i,0,RH-1)*RW+x];
+    for(y=0;y<RH;y++){
+      a[y*RW+x]=sum/win;
+      sum+=tmp[cClamp(y+rb+1,0,RH-1)*RW+x]-tmp[cClamp(y-rb,0,RH-1)*RW+x];
     }
   }
 }
-function nextFrame(){ return new Promise(function(r){ requestAnimationFrame(r); }); }
 
-async function inpaint(m, onProgress){
-  /* bounding box of mask */
-  var minX=imgW,minY=imgH,maxX=-1,maxY=-1;
-  for(var j=0;j<imgH;j++){ var row=j*imgW;
-    for(var i=0;i<imgW;i++) if(m[row+i]){
-      if(i<minX)minX=i; if(i>maxX)maxX=i; if(j<minY)minY=j; if(j>maxY)maxY=j;
+async function cloneFillCore(img,W,H,mask,onProgress){
+  function prog(p,t){ if(onProgress) onProgress(p,t); }
+  var bb=maskBBox(mask,W,H);
+  if(!bb) return {ok:false,reason:"empty"};
+  var MW=bb.w, MH=bb.h, maxDim=Math.max(MW,MH), minDim=Math.min(MW,MH);
+
+  var stepT=cClamp(Math.round(minDim*0.14),9,19);
+  stepT=Math.max(stepT,Math.ceil(maxDim/34));
+  var T=stepT*2;
+  var Rsearch=cClamp(Math.round(1.55*maxDim),140,330);
+  var pad=Rsearch+T+24;
+  var X0=Math.max(0,bb.minX-pad), Y0=Math.max(0,bb.minY-pad);
+  var X1=Math.min(W-1,bb.maxX+pad), Y1=Math.min(H-1,bb.maxY+pad);
+  var RW=X1-X0+1, RH=Y1-Y0+1, N=RW*RH;
+
+  var maskR=new Uint8Array(N), known=new Uint8Array(N);
+  var BR=new Float32Array(N), BG=new Float32Array(N), BB=new Float32Array(N);
+  var x,y,rx,ry,ri,ii;
+  for(y=Y0;y<=Y1;y++) for(x=X0;x<=X1;x++){
+    ri=(y-Y0)*RW+(x-X0); ii=(y*W+x)*4;
+    maskR[ri]=mask[y*W+x]?1:0; known[ri]=maskR[ri]?0:1;
+    BR[ri]=img[ii]; BG[ri]=img[ii+1]; BB[ri]=img[ii+2];
+  }
+  /* integral image of the mask: O(1) "is this source patch clean?" */
+  var integ=new Int32Array((RW+1)*(RH+1));
+  for(ry=0;ry<RH;ry++){
+    var rs=0;
+    for(rx=0;rx<RW;rx++){
+      rs+=maskR[ry*RW+rx];
+      integ[(ry+1)*(RW+1)+(rx+1)]=integ[ry*(RW+1)+(rx+1)]+rs;
     }
   }
-  if(maxX<0) return false;
-  var pad=Math.round(clamp(Math.max(maxX-minX,maxY-minY)*0.45,10,220));
-  var X0=Math.max(0,minX-pad), Y0=Math.max(0,minY-pad);
-  var X1=Math.min(imgW-1,maxX+pad), Y1=Math.min(imgH-1,maxY+pad);
-  var W=X1-X0+1, H=Y1-Y0+1;
+  function countMaskRect(px,py,pw,ph){ /* image coords, must be inside */
+    var ax=px-X0, ay=py-Y0, bx=ax+pw, by=ay+ph;
+    if(ax<0||ay<0||bx>RW||by>RH) return 1e9;
+    return integ[by*(RW+1)+bx]-integ[ay*(RW+1)+bx]
+          -integ[by*(RW+1)+ax]+integ[ay*(RW+1)+ax];
+  }
+  function countMaskClamped(px,py,pw,ph){
+    var ax=Math.max(px,0), ay=Math.max(py,0);
+    var bx=Math.min(px+pw,W), by=Math.min(py+ph,H);
+    if(bx<=ax||by<=ay) return 0;
+    return countMaskRect(ax,ay,bx-ax,by-ay);
+  }
+  /* blurred copy for structure/colour matching (grain ignored) */
+  var rb=cClamp(Math.round(minDim/60),1,3);
+  var tmp=new Float32Array(N);
+  boxBlurInPlace(BR,RW,RH,rb,tmp);
+  boxBlurInPlace(BG,RW,RH,rb,tmp);
+  boxBlurInPlace(BB,RW,RH,rb,tmp);
 
+  var distKnown=chamferDist(known,RW,RH); /* 0 outside, >0 inside mask */
+  var distMask=chamferDist(maskR,RW,RH);  /* 0 inside, >0 outside */
+  var accR=new Float32Array(N), accG=new Float32Array(N),
+      accB=new Float32Array(N), accW=new Float32Array(N);
+
+  prog(6,"आस-पास की texture खोज रहे हैं…");
+  await coreYield();
+
+  function buildSamples(sx0,sy0,sx1,sy1,step,kind,band){
+    var idxA=[],xA=[],yA=[],rA=[],gA=[],bA=[],wA=[];
+    for(var sy=sy0;sy<sy1;sy+=step) for(var sx=sx0;sx<sx1;sx+=step){
+      if(sx<0||sy<0||sx>=W||sy>=H) continue;
+      var qx=sx-X0, qy=sy-Y0;
+      if(qx<0||qy<0||qx>=RW||qy>=RH) continue;
+      var qi=qy*RW+qx, wgt, cr,cg,cb;
+      if(kind==="ring"){
+        if(!known[qi]) continue;
+        var d=distMask[qi];
+        if(d<1||d>band) continue;
+        wgt=1; cr=BR[qi]; cg=BG[qi]; cb=BB[qi];
+      }else{
+        if(known[qi]){ wgt=1; cr=BR[qi]; cg=BG[qi]; cb=BB[qi]; }
+        else if(accW[qi]>0.25){
+          wgt=0.55; cr=accR[qi]/accW[qi]; cg=accG[qi]/accW[qi]; cb=accB[qi]/accW[qi];
+        } else continue;
+      }
+      idxA.push(qi); xA.push(qx); yA.push(qy);
+      rA.push(cr); gA.push(cg); bA.push(cb); wA.push(wgt);
+    }
+    return {idx:new Int32Array(idxA),x:new Int32Array(xA),y:new Int32Array(yA),
+            r:new Float32Array(rA),g:new Float32Array(gA),b:new Float32Array(bA),
+            w:new Float32Array(wA),n:idxA.length};
+  }
+  function scoreSamples(S,dx,dy,stride){
+    var err=0,wsum=0;
+    for(var k=0;k<S.n;k+=stride){
+      var sx=S.x[k]+dx, sy=S.y[k]+dy;
+      if(sx<0||sx>=RW||sy<0||sy>=RH) continue;
+      var si=sy*RW+sx;
+      var dr=S.r[k]-BR[si], dg=S.g[k]-BG[si], db=S.b[k]-BB[si];
+      var d2=dr*dr+dg*dg+db*db;
+      if(d2>10800) d2=10800; /* robust cap: edges/texture phase */
+      err+=S.w[k]*d2; wsum+=S.w[k];
+    }
+    if(wsum<1) return 900;
+    var mean=err/wsum, conf=wsum/(wsum+12);
+    return conf*mean+(1-conf)*900;
+  }
+  function searchOffset(S,validFn,coarseStep,extras,extraPenalty){
+    function evaluate(dx,dy,stride){
+      if(!validFn(dx,dy)) return null;
+      var s=scoreSamples(S,dx,dy,stride);
+      s+=Math.min(420,0.004*(dx*dx+dy*dy));       /* prefer near */
+      if(dy>0) s+=260;                             /* prefer above */
+      if(dx>0) s+=260;                             /* prefer left */
+      if(extraPenalty) s+=extraPenalty(dx,dy);
+      return {dx:dx,dy:dy,score:s};
+    }
+    var pool=[],dx,dy,c;
+    for(dy=-Rsearch;dy<=Rsearch;dy+=coarseStep)
+      for(dx=-Rsearch;dx<=Rsearch;dx+=coarseStep){
+        if(dx*dx+dy*dy>Rsearch*Rsearch) continue;
+        c=evaluate(dx,dy,2);
+        if(c) pool.push(c);
+      }
+    pool.sort(function(a,b){return a.score-b.score;});
+    var current=pool.slice(0,14);
+    var range=coarseStep;
+    var stageSteps=[Math.max(1,Math.round(coarseStep/3)),1];
+    for(var st=0;st<stageSteps.length;st++){
+      var ss=stageSteps[st], next=[], seenKey={};
+      for(var ci=0;ci<current.length;ci++){
+        for(var oy=-range;oy<=range;oy+=ss)
+          for(var ox=-range;ox<=range;ox+=ss){
+            var ndx=current[ci].dx+ox, ndy=current[ci].dy+oy;
+            var key=ndx+","+ndy;
+            if(seenKey[key]) continue;
+            seenKey[key]=1;
+            c=evaluate(ndx,ndy,1);
+            if(c) next.push(c);
+          }
+      }
+      if(!next.length) break;
+      next.sort(function(a,b){return a.score-b.score;});
+      current=next.slice(0,10);
+      range=ss;
+    }
+    if(extras) for(var ei=0;ei<extras.length;ei++){
+      c=evaluate(extras[ei].dx,extras[ei].dy,1);
+      if(c) current.push(c);
+    }
+    if(!current.length) return null;
+    current.sort(function(a,b){return a.score-b.score;});
+    return current[0];
+  }
+
+  /* ---- global clone offset: best single source for the whole mask,
+         used as a prior/seed for the per-patch search ---- */
+  var band=cClamp(Math.round(maxDim*0.09),8,18);
+  var ringStep=Math.max(2,Math.round(maxDim/70));
+  var ring=buildSamples(bb.minX-band-2,bb.minY-band-2,
+                        bb.maxX+band+3,bb.maxY+band+3,ringStep,"ring",band);
+  var globalBest=searchOffset(ring,function(dx,dy){
+    return bb.minX+dx>=0&&bb.minY+dy>=0&&
+           bb.maxX+dx<W&&bb.maxY+dy<H&&
+           countMaskRect(bb.minX+dx,bb.minY+dy,MW,MH)===0;
+  },cClamp(Math.round(maxDim/16),5,12),null,null);
+  prog(14,"मिलती-जुलती texture मिल गई, अब stitch कर रहे हैं…");
+  await coreYield();
+
+  /* ---- patch tiles, boundary first ---- */
+  var originsX=[],originsY=[],o;
+  for(o=bb.minX-T+stepT;o<=bb.maxX-stepT;o+=stepT) originsX.push(o);
+  if(!originsX.length) originsX.push(bb.minX-Math.floor(T/2));
+  for(o=bb.minY-T+stepT;o<=bb.maxY-stepT;o+=stepT) originsY.push(o);
+  if(!originsY.length) originsY.push(bb.minY-Math.floor(T/2));
+  var tiles=[];
+  for(var j=0;j<originsY.length;j++) for(var i2=0;i2<originsX.length;i2++){
+    var tx=originsX[i2], ty=originsY[j];
+    if(countMaskClamped(tx,ty,T,T)===0) continue;
+    var ccx=cClamp(tx+T/2,X0,X1)-X0, ccy=cClamp(ty+T/2,Y0,Y1)-Y0;
+    tiles.push({tx:tx,ty:ty,i:i2,j:j,
+                centerDist:distKnown[ccy*RW+ccx]});
+  }
+  tiles.sort(function(a,b){return a.centerDist-b.centerDist;});
+
+  var win=new Float32Array(T);
+  for(i2=0;i2<T;i2++) win[i2]=0.5-0.5*Math.cos(2*Math.PI*(i2+0.5)/T);
+  var margin=cClamp(Math.round(T*0.28),6,14);
+  var ctxStep=Math.max(3,Math.round(T/14));
+  var coarseT=cClamp(Math.round(T/4),5,11);
+  var tileMap={}, failed=0;
+
+  for(var ti=0;ti<tiles.length;ti++){
+    var tile=tiles[ti];
+    var S=buildSamples(tile.tx-margin,tile.ty-margin,
+                       tile.tx+T+margin,tile.ty+T+margin,ctxStep,"context",0);
+    var neighbors=[];
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var nb=tileMap[(tile.i+d[0])+","+(tile.j+d[1])];
+      if(nb) neighbors.push(nb);
+    });
+    var extras=neighbors.map(function(nb){return {dx:nb.dx,dy:nb.dy};});
+    if(globalBest) extras.push({dx:globalBest.dx,dy:globalBest.dy});
+    var best=searchOffset(S,function(dx,dy){
+      return tile.tx+dx>=0&&tile.ty+dy>=0&&
+             tile.tx+dx+T<=W&&tile.ty+dy+T<=H&&
+             countMaskRect(tile.tx+dx,tile.ty+dy,T,T)===0;
+    },coarseT,extras,function(dx,dy){
+      var pen=0;
+      if(neighbors.length){
+        var coh=0;
+        for(var ni=0;ni<neighbors.length;ni++){
+          var ddx=dx-neighbors[ni].dx, ddy=dy-neighbors[ni].dy;
+          coh+=Math.min(500,0.025*(ddx*ddx+ddy*ddy));
+        }
+        pen+=coh/neighbors.length;
+      }
+      if(globalBest){
+        var gdx=dx-globalBest.dx, gdy=dy-globalBest.dy;
+        pen+=Math.min(200,0.004*(gdx*gdx+gdy*gdy));
+      }
+      return pen;
+    });
+    if(!best){ failed++; continue; }
+
+    /* per-patch colour correction from known context (membrane) */
+    var corrR=0,corrG=0,corrB=0,corrW=0;
+    for(var k=0;k<S.n;k++){
+      if(S.w[k]!==1) continue;
+      var sx2=S.x[k]+best.dx, sy2=S.y[k]+best.dy;
+      if(sx2<0||sx2>=RW||sy2<0||sy2>=RH) continue;
+      var si2=sy2*RW+sx2;
+      corrR+=S.r[k]-BR[si2]; corrG+=S.g[k]-BG[si2]; corrB+=S.b[k]-BB[si2];
+      corrW+=1;
+    }
+    if(corrW>=4){
+      corrR=cClamp(corrR/corrW,-30,30)*0.85;
+      corrG=cClamp(corrG/corrW,-30,30)*0.85;
+      corrB=cClamp(corrB/corrW,-30,30)*0.85;
+    }else if(neighbors.length){
+      corrR=corrG=corrB=0;
+      neighbors.forEach(function(nb){corrR+=nb.cr;corrG+=nb.cg;corrB+=nb.cb;});
+      corrR/=neighbors.length; corrG/=neighbors.length; corrB/=neighbors.length;
+    }else{ corrR=corrG=corrB=0; }
+
+    /* stamp the real source texture into the accumulator */
+    for(y=tile.ty;y<tile.ty+T;y++){
+      if(y<0||y>=H) continue;
+      var wy=win[y-tile.ty];
+      for(x=tile.tx;x<tile.tx+T;x++){
+        if(x<0||x>=W||!mask[y*W+x]) continue;
+        ri=(y-Y0)*RW+(x-X0);
+        var wgt=win[x-tile.tx]*wy;
+        ii=((y+best.dy)*W+(x+best.dx))*4;
+        accR[ri]+=wgt*(img[ii]+corrR);
+        accG[ri]+=wgt*(img[ii+1]+corrG);
+        accB[ri]+=wgt*(img[ii+2]+corrB);
+        accW[ri]+=wgt;
+      }
+    }
+    tileMap[tile.i+","+tile.j]={dx:best.dx,dy:best.dy,cr:corrR,cg:corrG,cb:corrB};
+    if(ti%4===3||ti===tiles.length-1){
+      prog(14+Math.round(74*(ti+1)/Math.max(1,tiles.length)),
+           "texture clone कर रहे हैं… "+Math.round((ti+1)/Math.max(1,tiles.length)*100)+"%");
+      await coreYield();
+    }
+  }
+  if(tiles.length&&failed>=tiles.length) return {ok:false,reason:"no-source"};
+
+  /* ---- compose ---- */
+  var FR=new Float32Array(MW*MH),FG=new Float32Array(MW*MH),FB=new Float32Array(MW*MH);
+  var meanR=0,meanG=0,meanB=0;
+  for(var rk=0;rk<ring.n;rk++){ meanR+=ring.r[rk]; meanG+=ring.g[rk]; meanB+=ring.b[rk]; }
+  if(ring.n){ meanR/=ring.n; meanG/=ring.n; meanB/=ring.n; }
+  for(y=bb.minY;y<=bb.maxY;y++) for(x=bb.minX;x<=bb.maxX;x++){
+    if(!mask[y*W+x]) continue;
+    ri=(y-Y0)*RW+(x-X0);
+    var fi=(y-bb.minY)*MW+(x-bb.minX);
+    if(accW[ri]>1e-4){
+      FR[fi]=accR[ri]/accW[ri]; FG[fi]=accG[ri]/accW[ri]; FB[fi]=accB[ri]/accW[ri];
+    }else if(globalBest){
+      ii=((y+globalBest.dy)*W+(x+globalBest.dx))*4;
+      FR[fi]=img[ii]; FG[fi]=img[ii+1]; FB[fi]=img[ii+2];
+    }else{ FR[fi]=meanR; FG[fi]=meanG; FB[fi]=meanB; }
+  }
+  /* grain matching: if the clone came out smoother than its
+     surroundings, add back a whisper of matching noise */
+  var lum=new Float32Array(MW*MH);
+  for(i2=0;i2<MW*MH;i2++) lum[i2]=(FR[i2]+FG[i2]+FB[i2])/3;
+  var lumOrig=new Float32Array(lum), lumTmp=new Float32Array(MW*MH);
+  if(MW>4&&MH>4) boxBlurInPlace(lum,MW,MH,2,lumTmp);
+  var fillVar=0,fillCnt=0;
+  for(y=bb.minY;y<=bb.maxY;y+=2) for(x=bb.minX;x<=bb.maxX;x+=2){
+    if(!mask[y*W+x]) continue;
+    ri=(y-Y0)*RW+(x-X0);
+    if(distKnown[ri]<=5) continue;
+    var fi2=(y-bb.minY)*MW+(x-bb.minX);
+    var res=lumOrig[fi2]-lum[fi2];
+    fillVar+=res*res; fillCnt++;
+  }
+  var ringVar=0,ringCnt=0;
+  for(y=Math.max(0,bb.minY-band);y<=Math.min(H-1,bb.maxY+band);y+=3)
+    for(x=Math.max(0,bb.minX-band);x<=Math.min(W-1,bb.maxX+band);x+=3){
+      ri=(y-Y0)*RW+(x-X0);
+      if(!known[ri]||distMask[ri]>band) continue;
+      ii=(y*W+x)*4;
+      var rawLum=(img[ii]+img[ii+1]+img[ii+2])/3;
+      var blurLum=(BR[ri]+BG[ri]+BB[ri])/3;
+      var res2=rawLum-blurLum;
+      ringVar+=res2*res2; ringCnt++;
+    }
+  var sFill=fillCnt?Math.sqrt(fillVar/fillCnt):0;
+  var sRing=ringCnt?Math.sqrt(ringVar/ringCnt):0;
+  var noiseAmp=0;
+  if(sRing>sFill+1.2)
+    noiseAmp=Math.min(5.5,Math.sqrt(Math.max(0,sRing*sRing-sFill*sFill))*0.75);
+
+  for(y=bb.minY;y<=bb.maxY;y++) for(x=bb.minX;x<=bb.maxX;x++){
+    if(!mask[y*W+x]) continue;
+    ri=(y-Y0)*RW+(x-X0);
+    var fi3=(y-bb.minY)*MW+(x-bb.minX);
+    /* feather the seam over the outer few pixels of the mask */
+    var a=cClamp(distKnown[ri]/4,0,1);
+    a=a*a*(3-2*a);
+    var noise=noiseAmp?((Math.random()+Math.random()+Math.random()-1.5)/1.5)*noiseAmp*a:0;
+    ii=(y*W+x)*4;
+    img[ii]  =(FR[fi3]+noise)*a+img[ii]*(1-a);
+    img[ii+1]=(FG[fi3]+noise)*a+img[ii+1]*(1-a);
+    img[ii+2]=(FB[fi3]+noise)*a+img[ii+2]*(1-a);
+    img[ii+3]=255;
+  }
+  prog(100,"हो गया!");
+  return {ok:true,tiles:tiles.length-failed,
+          globalOffset:globalBest?{dx:globalBest.dx,dy:globalBest.dy}:null};
+}
+/*CORE-END*/
+
+/* ---------------- removal: auto clone-stamp synthesis ---------------- */
+function nextFrame(){ return new Promise(function(r){ requestAnimationFrame(r); }); }
+
+async function inpaint(m,onProgress){
+  var bb=maskBBox(m,imgW,imgH);
+  if(!bb) return false;
+  /* crop around the mask (search area included) and run the core */
+  var pad=560;
+  var X0=Math.max(0,bb.minX-pad), Y0=Math.max(0,bb.minY-pad);
+  var X1=Math.min(imgW-1,bb.maxX+pad), Y1=Math.min(imgH-1,bb.maxY+pad);
+  var CW=X1-X0+1, CH=Y1-Y0+1;
+  var ctx=workCanvas.getContext("2d");
+  var imgData=ctx.getImageData(X0,Y0,CW,CH);
+  var cropMask=new Uint8Array(CW*CH);
+  for(var y=Y0;y<=Y1;y++) for(var x=X0;x<=X1;x++)
+    cropMask[(y-Y0)*CW+(x-X0)]=m[y*imgW+x];
+  var res=await cloneFillCore(imgData.data,CW,CH,cropMask,onProgress);
+  if(res&&res.ok){
+    ctx.putImageData(imgData,X0,Y0);
+    return true;
+  }
+  /* no clean source texture anywhere (mask covers nearly the whole
+     photo): last-resort smooth fill so the button still does something */
+  return diffusionFill(m,onProgress);
+}
+
+/* fallback only: pyramid push-pull + diffusion smooth fill */
+async function diffusionFill(m,onProgress){
+  var bb=maskBBox(m,imgW,imgH);
+  if(!bb) return false;
+  var pad=Math.round(clamp(Math.max(bb.w,bb.h)*0.45,10,220));
+  var X0=Math.max(0,bb.minX-pad), Y0=Math.max(0,bb.minY-pad);
+  var X1=Math.min(imgW-1,bb.maxX+pad), Y1=Math.min(imgH-1,bb.maxY+pad);
+  var W=X1-X0+1, H=Y1-Y0+1, N=W*H;
   var ctx=workCanvas.getContext("2d");
   var img=ctx.getImageData(X0,Y0,W,H), d=img.data;
-  var N=W*H;
   var R=new Float32Array(N),G=new Float32Array(N),B=new Float32Array(N);
-  var known=new Uint8Array(N);
-  for(var p=0;p<N;p++){
-    var gi=(Y0+((p/W)|0))*imgW + X0 + (p%W);
+  var known=new Uint8Array(N), p;
+  for(p=0;p<N;p++){
+    var gi=(Y0+((p/W)|0))*imgW+X0+(p%W);
     R[p]=d[p*4]; G[p]=d[p*4+1]; B[p]=d[p*4+2];
-    known[p]= m[gi] ? 0 : 1;
+    known[p]=m[gi]?0:1;
   }
-  onProgress(8,"आस-पास के रंग पढ़ रहे हैं…");
+  onProgress(10,"भर रहे हैं…");
   await nextFrame();
-
-  /* --- pyramid push: average known pixels down --- */
   var levels=[{w:W,h:H,r:R,g:G,b:B,k:known}];
   while(levels.length<9){
     var L=levels[levels.length-1];
@@ -653,9 +1335,9 @@ async function inpaint(m, onProgress){
     for(var y=0;y<h2;y++) for(var x=0;x<w2;x++){
       var sr=0,sg=0,sb=0,cnt=0;
       for(var dy=0;dy<2;dy++) for(var dx=0;dx<2;dx++){
-        var sx2=x*2+dx, sy2=y*2+dy;
-        if(sx2>=L.w||sy2>=L.h) continue;
-        var q=sy2*L.w+sx2;
+        var sx=x*2+dx, sy=y*2+dy;
+        if(sx>=L.w||sy>=L.h) continue;
+        var q=sy*L.w+sx;
         if(L.k[q]){ sr+=L.r[q]; sg+=L.g[q]; sb+=L.b[q]; cnt++; }
       }
       var t=y*w2+x;
@@ -663,26 +1345,19 @@ async function inpaint(m, onProgress){
     }
     levels.push({w:w2,h:h2,r:r2,g:g2,b:b2,k:k2});
   }
-  /* coarsest: fill any remaining unknown with mean of known */
   var top=levels[levels.length-1];
   var mr=0,mg=0,mb=0,mc=0;
   for(p=0;p<top.w*top.h;p++) if(top.k[p]){mr+=top.r[p];mg+=top.g[p];mb+=top.b[p];mc++;}
   if(mc){mr/=mc;mg/=mc;mb/=mc;}
   for(p=0;p<top.w*top.h;p++) if(!top.k[p]){top.r[p]=mr;top.g[p]=mg;top.b[p]=mb;top.k[p]=1;}
-
-  onProgress(22,"जगह भर रहे हैं…");
-  await nextFrame();
-
-  /* --- pull: upsample coarse fill into unknown pixels, fine-ward --- */
   for(var li=levels.length-2;li>=0;li--){
     var F=levels[li], C=levels[li+1];
-    for(var y2=0;y2<F.h;y2++) for(var x3=0;x3<F.w;x3++){
-      var q2=y2*F.w+x3;
+    for(var fy=0;fy<F.h;fy++) for(var fx=0;fx<F.w;fx++){
+      var q2=fy*F.w+fx;
       if(F.k[q2]) continue;
-      /* bilinear sample of coarse level */
-      var fx=(x3+0.5)/2-0.5, fy=(y2+0.5)/2-0.5;
-      var ix=Math.floor(fx), iy=Math.floor(fy);
-      var tx=fx-ix, ty=fy-iy, sr2=0,sg2=0,sb2=0,sw=0;
+      var gx=(fx+0.5)/2-0.5, gy=(fy+0.5)/2-0.5;
+      var ix=Math.floor(gx), iy=Math.floor(gy);
+      var tx=gx-ix, ty=gy-iy, sr2=0,sg2=0,sb2=0,sw=0;
       for(var oy=0;oy<2;oy++) for(var ox=0;ox<2;ox++){
         var cx2=clamp(ix+ox,0,C.w-1), cy2=clamp(iy+oy,0,C.h-1);
         var wgt=(ox?tx:1-tx)*(oy?ty:1-ty);
@@ -692,8 +1367,6 @@ async function inpaint(m, onProgress){
       F.r[q2]=sr2/sw; F.g[q2]=sg2/sw; F.b[q2]=sb2/sw;
     }
   }
-
-  /* --- diffusion smoothing on unknown pixels --- */
   var unknown=[];
   for(p=0;p<N;p++) if(!known[p]) unknown.push(p);
   var iters=Math.round(clamp(Math.max(W,H)*0.9,60,320));
@@ -701,38 +1374,19 @@ async function inpaint(m, onProgress){
     var forward=(it%2===0);
     for(var u=0;u<unknown.length;u++){
       var idx=unknown[forward?u:unknown.length-1-u];
-      var ix2=idx%W, iy2=(idx/W)|0;
-      var sr3=0,sg3=0,sb3=0,cnt3=0;
-      if(ix2>0){var a=idx-1;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
-      if(ix2<W-1){a=idx+1;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
-      if(iy2>0){a=idx-W;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
-      if(iy2<H-1){a=idx+W;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
+      var px=idx%W, py=(idx/W)|0;
+      var sr3=0,sg3=0,sb3=0,cnt3=0,a;
+      if(px>0){a=idx-1;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
+      if(px<W-1){a=idx+1;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
+      if(py>0){a=idx-W;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
+      if(py<H-1){a=idx+W;sr3+=R[a];sg3+=G[a];sb3+=B[a];cnt3++;}
       if(cnt3){R[idx]=sr3/cnt3;G[idx]=sg3/cnt3;B[idx]=sb3/cnt3;}
     }
     if(it%12===11||it===iters-1){
-      onProgress(22+Math.round(72*(it+1)/iters),"किनारे मिला रहे हैं… "+Math.round((it+1)/iters*100)+"%");
+      onProgress(10+Math.round(85*(it+1)/iters),"किनारे मिला रहे हैं…");
       await nextFrame();
     }
   }
-
-  /* subtle grain so the fill doesn't look plasticky on textured areas */
-  var borderVals=[];
-  for(p=0;p<N;p++) if(known[p]){
-    var bx=p%W, by=(p/W)|0;
-    if(bx<3||by<3||bx>=W-3||by>=H-3) borderVals.push((R[p]+G[p]+B[p])/3);
-  }
-  var mean=0; borderVals.forEach(function(v){mean+=v;});
-  mean/=Math.max(1,borderVals.length);
-  var varr=0; borderVals.forEach(function(v){varr+=(v-mean)*(v-mean);});
-  var sd=Math.sqrt(varr/Math.max(1,borderVals.length));
-  var grain=clamp(sd*0.16,0,7);
-  if(grain>0.6){
-    for(var u2=0;u2<unknown.length;u2++){
-      var q3=unknown[u2], n=(Math.random()+Math.random()+Math.random()-1.5)/1.5*grain;
-      R[q3]+=n; G[q3]+=n; B[q3]+=n;
-    }
-  }
-
   for(p=0;p<N;p++){
     if(known[p]) continue;
     d[p*4]=R[p]; d[p*4+1]=G[p]; d[p*4+2]=B[p]; d[p*4+3]=255;
@@ -754,6 +1408,10 @@ function updateButtons(){
 }
 async function doRemove(){
   if(!hasImage||busy) return;
+  if(mode==="clone"){
+    setStatus("Clone Stamp mode में ख़ुद रंगकर हटाएँ — या कोना बॉक्स / ब्रश mode में आकर «हटाएँ» दबाएँ।","");
+    return;
+  }
   var m=buildEffectiveMask();
   var any=false;
   for(var i=0;i<m.length;i++) if(m[i]){any=true;break;}
@@ -764,16 +1422,9 @@ async function doRemove(){
     return;
   }
   busy=true; updateButtons(); setStatus("");
-  /* snapshot for undo */
-  var snap=document.createElement("canvas");
-  snap.width=imgW; snap.height=imgH;
-  snap.getContext("2d").drawImage(workCanvas,0,0);
-  history.push(snap);
-  if(history.length>6) history.shift();
-
-  var dil=Math.max(2,Math.round(Math.min(imgW,imgH)/450));
-  dilate(m,dil);
-
+  pushHistory();
+  /* expand ~30% so the sparkle halo is fully inside the fill */
+  m=expandMaskCore(m,imgW,imgH);
   var prog=$("progress"); prog.classList.add("show");
   try{
     await inpaint(m,function(pct,txt){
@@ -784,13 +1435,12 @@ async function doRemove(){
     busy=false;
     setTimeout(function(){ prog.classList.remove("show"); $("progressFill").style.width="0"; },450);
   }
-  /* clear brush paint; keep corner box for a possible second pass */
   mask=new Uint8Array(imgW*imgH); paintCount=0; hideBox=true;
   drawBase(); drawMaskOverlay();
   $("compareRow").classList.add("show");
   $("compareSlider").value=50; applyCompare();
   updateButtons();
-  setStatus("लोगो हट गया ✦ नीचे स्लाइडर से पहले/बाद में देखें, फिर PNG या JPG डाउनलोड करें। निशान बचे हों तो दोबारा हटाएँ।","ok");
+  setStatus("लोगो हट गया ✦ आस-पास की असली texture clone हुई है, blur नहीं। स्लाइडर से पहले/बाद में देखें और कोना zoom करके जाँचें — निशान बचे हों तो दोबारा हटाएँ या Clone Stamp से साफ़ करें।","ok");
 }
 function doUndo(){
   if(!history.length||busy) return;
@@ -803,6 +1453,7 @@ function doReset(){
   if(!hasImage||busy) return;
   workCanvas.getContext("2d").drawImage(originalCanvas,0,0);
   mask=new Uint8Array(imgW*imgH); paintCount=0; history=[]; hideBox=false;
+  cloneSource=null; cloneOffset=null; clonePicking=false; syncCloneUI();
   $("compareSlider").value=0; applyCompare();
   $("compareRow").classList.remove("show");
   drawBase(); drawMaskOverlay(); updateButtons();
@@ -830,10 +1481,10 @@ function download(kind){
 
 /* ---------------- controls wiring ---------------- */
 function syncBoxLabels(){
-  $("boxWVal").textContent=(+$("boxW").value)+"%";
-  $("boxHVal").textContent=(+$("boxH").value)+"%";
-  $("boxXVal").textContent=(+$("boxX").value)+"%";
-  $("boxYVal").textContent=(+$("boxY").value)+"%";
+  $("boxWVal").textContent=(Math.round(+$("boxW").value*10)/10)+"%";
+  $("boxHVal").textContent=(Math.round(+$("boxH").value*10)/10)+"%";
+  $("boxXVal").textContent=(Math.round(+$("boxX").value*10)/10)+"%";
+  $("boxYVal").textContent=(Math.round(+$("boxY").value*10)/10)+"%";
   var right=(corner==="br"||corner==="tr"), bottom=(corner==="br"||corner==="bl");
   $("boxXLab").innerHTML=(right?"दाएँ किनारे से ":"बाएँ किनारे से ")+'<span class="en">'+(right?"From right":"From left")+"</span>";
   $("boxYLab").innerHTML=(bottom?"नीचे किनारे से ":"ऊपर किनारे से ")+'<span class="en">'+(bottom?"From bottom":"From top")+"</span>";
@@ -856,22 +1507,39 @@ function setMode(m){
   mode=m;
   $("modeCorner").setAttribute("aria-pressed", m==="corner"?"true":"false");
   $("modeBrush").setAttribute("aria-pressed", m==="brush"?"true":"false");
+  $("modeClone").setAttribute("aria-pressed", m==="clone"?"true":"false");
   $("cornerControls").hidden = m!=="corner";
   $("brushControls").hidden = m!=="brush";
+  $("cloneControls").hidden = m!=="clone";
+  if(m!=="clone") clonePicking=false;
+  syncCloneUI();
   drawMaskOverlay();
 }
 $("modeCorner").addEventListener("click",function(){ setMode("corner"); });
 $("modeBrush").addEventListener("click",function(){ setMode("brush"); });
-$("shapeEllipse").addEventListener("click",function(){
-  hideBox=false; shape="ellipse";
-  $("shapeEllipse").setAttribute("aria-pressed","true");
-  $("shapeRect").setAttribute("aria-pressed","false");
+$("modeClone").addEventListener("click",function(){
+  setMode("clone");
+  if(hasImage&&!cloneSource)
+    setStatus("Clone Stamp: Alt+click (या «Source चुनें») से साफ़ जगह चुनें, फिर लोगो पर रंगें।","");
+});
+$("clonePickBtn").addEventListener("click",function(){
+  clonePicking=!clonePicking;
+  syncCloneUI();
+});
+$("cloneSize").addEventListener("input",function(){
+  $("cloneVal").textContent=$("cloneSize").value+" px";
   drawMaskOverlay();
 });
 $("shapeRect").addEventListener("click",function(){
   hideBox=false; shape="rect";
   $("shapeRect").setAttribute("aria-pressed","true");
   $("shapeEllipse").setAttribute("aria-pressed","false");
+  drawMaskOverlay();
+});
+$("shapeEllipse").addEventListener("click",function(){
+  hideBox=false; shape="ellipse";
+  $("shapeEllipse").setAttribute("aria-pressed","true");
+  $("shapeRect").setAttribute("aria-pressed","false");
   drawMaskOverlay();
 });
 $("toolPaint").addEventListener("click",function(){
@@ -910,7 +1578,6 @@ $("dlPngM").addEventListener("click",function(){ download("png"); });
 $("dlJpg").addEventListener("click",function(){ download("jpg"); });
 $("compareSlider").addEventListener("input",applyCompare);
 
-/* drag & drop + paste */
 ["dragenter","dragover"].forEach(function(ev){
   stage.addEventListener(ev,function(e){ e.preventDefault(); stage.classList.add("drag"); });
 });
@@ -936,6 +1603,8 @@ window.addEventListener("resize",function(){
 
 syncBoxLabels();
 $("brushVal").textContent=$("brushSize").value+" px";
+$("cloneVal").textContent=$("cloneSize").value+" px";
+syncCloneUI();
 updateButtons();
 })();
 </script>
