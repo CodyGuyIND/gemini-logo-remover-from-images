@@ -21,6 +21,12 @@ A free, fully client-side web app that removes the Gemini sparkle logo / waterma
 ## Android APK
 Mobile users: see the separate APK page — **[Gemni watermark remover APK for Android](docs/apk.html)** — download + install steps there.
 
+## Windows
+PC users: see the separate Windows page — **[Gemni watermark remover for Windows](docs/windows.html)** — download the portable ZIP, extract, double-click the .bat launcher. No admin, no server, works offline.
+
+## iPhone / iOS
+iPhone users: see the separate iOS page — **[Gemni watermark remover for iPhone / iOS](docs/ios.html)** — runs in Safari, Add to Home Screen for an app-like icon. No native App Store / IPA version.
+
 ## Tutorial
 A step-by-step tutorial video with voiceover (install guide + before/after samples) is included with the project releases / shared by the author.
 
